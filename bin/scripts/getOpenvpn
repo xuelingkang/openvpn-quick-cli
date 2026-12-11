@@ -1,0 +1,30 @@
+#!/bin/bash
+# 打印 openvpn 可执行文件的路径，供 vpnconnect 调起。
+# 解析顺序：$OPENVPN_BIN → 配置项 openvpn-bin → PATH 里的 openvpn → PATH 里的 openvpn2
+# → 常见安装位置（MacPorts 装的是 /opt/local/sbin/openvpn2，Homebrew 与各 Linux 发行版装的是 openvpn）。
+home_folder="$(cd "$(dirname "$0")";pwd)/../../"
+
+pick() {
+    if [ -n "$1" ] && [ -x "$1" ]; then
+        echo "$1"
+        exit 0
+    fi
+}
+
+pick "${OPENVPN_BIN}"
+
+configured="$("${home_folder}bin/scripts/getConfig" openvpn-bin "${home_folder}custom.properties" "${home_folder}default.properties" 2>/dev/null)"
+pick "${configured}"
+
+for name in openvpn openvpn2; do
+    pick "$(command -v "${name}" 2>/dev/null)"
+done
+
+for path in /opt/local/sbin/openvpn2 /opt/local/sbin/openvpn \
+            /opt/homebrew/sbin/openvpn /usr/local/sbin/openvpn /usr/sbin/openvpn
+do
+    pick "${path}"
+done
+
+echo "openvpn binary not found: install openvpn or openvpn2, or set OPENVPN_BIN / openvpn-bin" >&2
+exit 1

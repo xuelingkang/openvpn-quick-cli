@@ -39,9 +39,9 @@ function doConnect() {
     do
         if [ ! -z `echo "${file}" | grep -E "${vpn_file_suffix}$"` ]; then
             if [ ! -f "${account_file}" ]; then
-                sudo openvpn --config "${file}" > /dev/null 2>&1 &
+                sudo "${openvpn_bin}" --config "${file}" > /dev/null 2>&1 &
             else
-                sudo openvpn --config "${file}" --auth-user-pass ./"${account_file}" > /dev/null 2>&1 &
+                sudo "${openvpn_bin}" --config "${file}" --auth-user-pass ./"${account_file}" > /dev/null 2>&1 &
             fi
             ppid="$!"
             echo "${ppid}" > "${ppid_file}"
@@ -56,6 +56,7 @@ exclude_clients="$(${home_folder}bin/scripts/getConfig exclude-clients ${home_fo
 account_file="$(${home_folder}bin/scripts/getConfig account-file-name ${home_folder}custom.properties ${home_folder}default.properties)"
 ppid_file="$(${home_folder}bin/scripts/getConfig ppid-file-name ${home_folder}custom.properties ${home_folder}default.properties)"
 vpn_file_suffix="$(${home_folder}bin/scripts/getConfig vpn-file-suffix ${home_folder}custom.properties ${home_folder}default.properties)"
+openvpn_bin="$(${home_folder}bin/scripts/getOpenvpn)" || exit 1
 
 i=1
 for file in "${home_folder}/${clients_home}"/*
